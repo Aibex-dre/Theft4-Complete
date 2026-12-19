@@ -1,0 +1,35 @@
+--- a/app/src/cpu/gta4_threads_rules.h
++++ b/app/src/cpu/gta4_threads_rules.h
+@@ -65,19 +65,29 @@
+ constexpr uint32_t kRageTrampoline = 0x82849940;  // sysIpcCreateThread's CreateThread entry
+ constexpr uint32_t kXAudioSupervisor = 0x82169400;
+ constexpr uint32_t kXAudioPeon = 0x821694C8;
++// TU8 (0.0.8.6, LOG v037): the same threads at other addresses. Without these the TU8 mixer, RAGE Audio and the
++// streamer were all guest_misc at 0x3B (the console log: G 821909D0 / G 82902728 / G 8284C5E8), so the mixer's
++// priority and the role keys never applied: the audio crackled whenever cores 0-3 were full.
++//   mixer      G 821909D0: ExCreateThread entry (xapi startup 0); its samples are the reverb, limiter, biquad, voice
++//              filters and XMA kicks of the disc's 0x82169400
++//   RAGE Audio G 82902728: runs the engine pass sub_82902420 (disc 828932B8; disc thread 828935C0 + 0x6F168)
++//   streamer   G 8284C5E8: two threads (the disc has two workers) doing NtReadFile and the resource decompression
++constexpr uint32_t kXAudioSupervisorTu8 = 0x821909D0;
+ 
+ // A guest thread's role: its entry, the RAGE function (the first word of the trampoline's block; 0 for any other
+ // entry) and its XThread name so far.
+ inline Role GuestRole(uint32_t entry, uint32_t rage_func, const char* xthread_name) {
+   if (xthread_name && std::strncmp(xthread_name, "Main XThread", 12) == 0) return Role::kMain;
+-  if (entry == kXAudioSupervisor) return Role::kMixer;
++  if (entry == kXAudioSupervisor || entry == kXAudioSupervisorTu8) return Role::kMixer;
+   if (entry == kXAudioPeon) return Role::kXAudioPeon;
+   if (entry == kRageTrampoline) {
+     switch (rage_func) {
+       case 0x821B6F18: return Role::kRender;
+-      case 0x828935C0: return Role::kRageAudio;
++      case 0x828935C0:
++      case 0x82902728: return Role::kRageAudio;  // disc, TU8
+       case 0x8221D838: return Role::kAudioUpdate;
+-      case 0x827DE808: return Role::kStreamer;
++      case 0x827DE808:
++      case 0x8284C5E8: return Role::kStreamer;  // disc, TU8
+       case 0x827DB8B0: return Role::kDiskCache;
+       case 0x8285D368: return Role::kTaskWorker;
+       case 0x82798BA0: return Role::kAnimWorker;

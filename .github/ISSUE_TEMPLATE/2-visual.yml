@@ -1,0 +1,30 @@
+name: Visual bug
+description: Lighting, colours, missing or flickering textures, shadows, reflections, cutscenes.
+title: "[Visual] "
+labels: [visual]
+body:
+  - type: markdown
+    attributes:
+      value: "**Do not upload game files or shader caches.** Screenshots and videos from the Switch album help a lot."
+  - type: input
+    id: version
+    attributes:
+      label: NRO version
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What looks wrong? In-game time and weather?
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: PERFORMA command used (or "none")
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots / video
+    validations:
+      required: true

@@ -1,0 +1,48 @@
+name: Crash / freeze
+description: The game closes, shows a black screen, or hangs on a loading screen.
+title: "[Crash] "
+labels: [crash]
+body:
+  - type: markdown
+    attributes:
+      value: "**Do not upload game files, shader caches, DLC packages or keys.** Such issues are closed."
+  - type: input
+    id: version
+    attributes:
+      label: NRO version (shown in sphaira, e.g. 0.7.0-B6)
+    validations:
+      required: true
+  - type: dropdown
+    id: episode
+    attributes:
+      label: Episode
+      options: [GTA IV, The Lost and Damned, The Ballad of Gay Tony]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and where (mission, location, in-game time)?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: input
+    id: clocks
+    attributes:
+      label: Clocks (CPU / GPU / RAM) and mode (handheld / docked)
+  - type: checkboxes
+    id: forwarder
+    attributes:
+      label: How the game was started
+      options:
+        - label: NSP forwarder made with sphaira (39-bit, 4 cores enabled)
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Drag the files from switch/theft4-ultimate/logs/ here - renut_001.log, rex_crash.log (if present), rex_stderr.log.
+    validations:
+      required: true

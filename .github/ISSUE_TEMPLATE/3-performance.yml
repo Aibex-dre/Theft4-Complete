@@ -1,0 +1,32 @@
+name: Performance
+description: Low FPS, stutter, pop-in, long loading.
+title: "[Performance] "
+labels: [performance]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: NRO version
+    validations:
+      required: true
+  - type: input
+    id: clocks
+    attributes:
+      label: Clocks (CPU / GPU / RAM) and mode
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where and when (route, driving / on foot, day / night)?
+    validations:
+      required: true
+  - type: textarea
+    id: bench
+    attributes:
+      label: Bench recording (optional)
+      description: L+R+Up menu -> Bench tab -> Start; attach logs/bench/t4_bench.csv and seg_*.txt.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs (renut_001.log, banjo_profiler.log)

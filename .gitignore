@@ -1,0 +1,19 @@
+# file game dan turunannya: tidak pernah masuk repo
+*.rpf
+*.xex
+*.xexp
+*.img
+*.nro
+*.nsp
+*.elf
+deko3d_glsl*.bin
+deko3d_shaders*.bin
+*.idx
+switch_icons.bin
+episode_bg.png
+generated/
+dlc/
+game_root/
+update/
+logs/
+__pycache__/
