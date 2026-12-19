@@ -10,6 +10,18 @@ Patches, data scripts and guides on top of **BigTheftNX-4**, the static-recompil
 
 ---
 
+## Status
+
+**Playable from start to finish at stock clocks - no overclock needed.** GTA IV, The Lost and Damned and The Ballad of
+Gay Tony all load and play (episode launcher, saves, missions, cutscenes).
+
+| | |
+|---|---|
+| Clocks | stock (no overclock); handheld and docked |
+| Frame rate | capped at **20 fps** for an even pace; busy city scenes can dip below it |
+| Version | `0.7.0-B6` (B7 in progress) |
+| Not there yet | a stable 30 fps at stock clocks; rain particles (see [Known issues](docs/SETTINGS.md#known-issues)) |
+
 ## Features
 
 | Feature | Details |
@@ -22,6 +34,39 @@ Patches, data scripts and guides on top of **BigTheftNX-4**, the static-recompil
 | **Switch button icons** | Button prompts without touching the `.rpf` files. Needs a `switch_icons.bin` made from your own files (the generator is not included yet; without the file the feature stays idle). |
 | **Shaders prepared before playing** | A list of shader variants (`assets/gta4_shader_list.txt`) is compiled once at the first start, so gameplay does not stutter on new shaders. |
 | **English DLC** | A script that swaps DLC packages for the original English ones (`tools/dlc/GANTI-DLC-EN.ps1`). |
+
+## Everything added and fixed so far
+
+### Added
+- **Episode launcher** before the game starts: GTA IV, The Lost and Damned, The Ballad of Gay Tony; sharp bold text in
+  the Switch system font; optional background picture. DLC episodes start their own story.
+- **DLC support**: both episodes read in place from the `dlc` folder (no unpacking); English DLC packages
+  (`tools/dlc/GANTI-DLC-EN.ps1`); the lighting setup applied to the DLC timecycles too.
+- **Shadow and reflection distance** in the L+R+Up menu: Full, 85, 70, 55, 50, 40, 30, 25 %, **Off** (Off switches the
+  whole render phase off: thousands fewer draw calls a frame).
+- **Audio engine rate** 66 / 50 / 40 Hz in the menu; **+5 dB** stereo on every audio frame.
+- **Gyro aiming**.
+- **Switch button icons** without editing the `.rpf` files (optional).
+- **Shaders prepared before playing**: 6773 shader variants compiled once at the first start, then read from the
+  cache - no shader stutter during gameplay.
+- **Performance profile for stock clocks**: 20 fps cap, sun shadows off or short, reflections at 50 %, draw distance
+  300 m, LOD 75 %, cars 70 %, pedestrians 50 %; larger SD read windows for streaming.
+- **Bench tab** (L+R+Up): records frame times, GPU, render thread and per-core load for performance reports.
+- NRO **name and icon** set at build time; NSP forwarder guide (sphaira, 39-bit, 4 cores).
+
+### Fixed
+- **Crackling / radio-like audio**: TU8 addresses and priorities of the audio threads (mixer, RAGE Audio, streamer).
+- **Texture flicker** (roads, buildings, lights flickering or going blurry).
+- **Endless loading screen** when entering a DLC episode (the hand-written LZX decoder is kept off).
+- **DLC in the wrong language** (Portuguese packages replaced by the original English ones).
+- **DLC from the launcher**: no longer loads the GTA IV save into the episode, no crash, no endless loading.
+- **Dark cutscenes** (timecycle exposure/MidGrey and the button texture restored to the original values).
+- **Glossy, over-sharpened look** (the sharpening pass of the V2-9 shader removed).
+- **Shader freezes** of up to 1.4 s (shader package and cache restored).
+- **Lighting**: no exposure pumping while driving or turning the camera; daylight brightness no longer follows the
+  sun's direction; clear sky no longer washed out; leaving an interior recovers in about 2 s; night street lights do
+  not flicker at low camera angles; glaring car, street and traffic lights toned down; 3-6 PM no longer too dark.
+- **White sheen on characters** from the environment reflection reduced.
 
 ## Getting started
 
