@@ -18,9 +18,9 @@ Gay Tony all load and play (episode launcher, saves, missions, cutscenes).
 | | |
 |---|---|
 | Clocks | stock (no overclock); handheld and docked |
-| Frame rate | **25 fps** without overclock (frame cap 25); busy city scenes can dip below it |
-| Version | `0.7.0-B6` (B7 in progress) |
-| Not there yet | a stable 30 fps at stock clocks (see [Known issues](docs/SETTINGS.md#known-issues)) |
+| Frame rate | **25 fps** without overclock (frame cap 30) |
+| Version | `0.7.0-B6` (more compatibility and features in progress) |
+| In progress | a stable 30 fps at stock clocks |
 
 ## Features
 
@@ -49,7 +49,7 @@ Gay Tony all load and play (episode launcher, saves, missions, cutscenes).
 - **Switch button icons** without editing the `.rpf` files (optional).
 - **Shaders prepared before playing**: 6773 shader variants compiled once at the first start, then read from the
   cache - no shader stutter during gameplay.
-- **Performance profile for stock clocks**: 25 fps cap, sun shadows off or short, reflections at 50 %, draw distance
+- **Performance profile for stock clocks**: 30 fps cap (about 25 fps), sun shadows off or short, reflections at 50 %, draw distance
   300 m, LOD 75 %, cars 70 %, pedestrians 50 %; larger SD read windows for streaming.
 - **Bench tab** (L+R+Up): records frame times, GPU, render thread and per-core load for performance reports.
 - NRO **name and icon** set at build time; NSP forwarder guide (sphaira, 39-bit, 4 cores).
