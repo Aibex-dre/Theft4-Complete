@@ -1,4 +1,4 @@
-# PERFORMA-40.py - PERFORMA-30 + kepadatan mobil terpisah (--mobil) + kecerahan (--eksposur, --bloom)
+# PERFORMA-44.py - PERFORMA-30 + kepadatan mobil terpisah (--mobil) + kecerahan (--eksposur, --bloom)
 #   + kilap: misc.CrossPMultiplier.GlobalEnvironmentReflection di visualsettings dikali --pantulan persen (bawaan 60).
 #
 #   jarak pandang (timecyc, kolom 23) dan awal kabut (kolom 24) diperkecil sebanding
@@ -150,7 +150,7 @@ def baca_tc_asli(path):
     return r
 
 
-def ubah_timecyc(teks, jarak, eksposur, bloom, asli_rows=None, kolom=(), lampu=100, gelap=100, lumsore=0.0, lummax=0.0, lumdelay=0.0, lummax_siang=0.0, sore_jam=(6, 7, 8, 9), eks_malam=100):
+def ubah_timecyc(teks, jarak, eksposur, bloom, asli_rows=None, kolom=(), lampu=100, gelap=100, lumsore=0.0, lummax=0.0, lumdelay=0.0, lummax_siang=0.0, sore_jam=(6, 7, 8, 9), eks_malam=100, ambien_siang=100):
     out, n, maks = [], 0, 0.0
     for l in teks.split(b"\n"):
         s = l.decode("latin1")
@@ -166,6 +166,12 @@ def ubah_timecyc(teks, jarak, eksposur, bloom, asli_rows=None, kolom=(), lampu=1
             if lampu != 100:  # SprBght (kolom 22): terang halo/sprite lampu jalan
                 s = ganti_bebas(s, 22, angka(float(tk[22]) * lampu / 100.0))
             # baris per cuaca: Midnight, 5AM, 6AM, 7AM, 9AM, Midday, 6PM, 7PM, 8PM, 9PM, 10PM
+            # siang (6AM-7PM): AmbLightMult (kolom 58, 59) dikali ambien_siang %, supaya ruangan dalam lebih terang;
+            # warnanya tetap (hanya pengali), cahaya matahari tidak diubah
+            if ambien_siang != 100 and (n % 11) in (2, 3, 4, 5, 6, 7):
+                s = ganti_bebas(s, 58, angka(float(tk[58]) * ambien_siang / 100.0))
+                s = ganti_bebas(s, 59, angka(float(tk[59]) * ambien_siang / 100.0))
+                tk = s.strip().split()
             if gelap != 100 and (n % 11) in (0, 1, 8, 9, 10):  # malam: AmbLightMult0/1 (kolom 58, 59)
                 s = ganti_bebas(s, 58, angka(float(tk[58]) * gelap / 100.0))
                 s = ganti_bebas(s, 59, angka(float(tk[59]) * gelap / 100.0))
@@ -227,6 +233,55 @@ def ubah_timecyc(teks, jarak, eksposur, bloom, asli_rows=None, kolom=(), lampu=1
     return hasil, maks
 
 
+def ubah_modifier(teks, pct, ruang_delay=0.0, ruang_mg=0.0, ruang_bloom=100, ruang_pfx=100):
+    """timecyclemodifiers*.dat: pengali cahaya sekitar tiap ruangan (AmbientLight0 M, AmbientLight1 M; kolom 9 dan 14)
+    dikali pct %. Warna dan kolom lain tidak diubah. Ukuran file tetap (komentar dipendekkan bila perlu)."""
+    out, n = [], 0
+    for l in teks.split(b"\n"):
+        s = l.decode("latin1")
+        st = s.strip()
+        if st and not st.startswith("/"):
+            tk = st.split()
+            if len(tk) != 70:
+                gagal("timecyclemodifiers: baris tidak 70 kolom")
+            if pct != 100:
+                for c in (9, 14):
+                    s = ganti_bebas(s, c, angka(float(tk[c]) * pct / 100.0))
+            # ruangan dengan PostFx (kolom 32 > 0): LumAdaptDelay (54) paling rendah ruang_delay (0 = adaptasi seketika:
+            # cahaya berayun saat berjalan), MidGreyValue (36) paling rendah ruang_mg (ruangan yang terlalu gelap)
+            if float(tk[32]) > 0:
+                if ruang_delay > 0 and 0 <= float(tk[54]) < ruang_delay:
+                    s = ganti_bebas(s, 54, angka(ruang_delay))
+                if ruang_mg > 0 and 0 <= float(tk[36]) < ruang_mg:
+                    s = ganti_bebas(s, 36, angka(ruang_mg))
+                # IntensityBloom ruangan (37) dikali ruang_bloom % (pendaran / "bling" ruangan)
+                if ruang_bloom != 100 and float(tk[37]) > 0:
+                    s = ganti_bebas(s, 37, angka(float(tk[37]) * ruang_bloom / 100.0))
+                # PostFxStrength (32): seberapa kuat tampilan ruangan (exposure, warna, saturasi, bloom, adaptasi)
+                # menimpa timecyc yang sudah disetel; lebih rendah = ruangan lebih mengikuti setelan luar
+                if ruang_pfx != 100:
+                    s = ganti_bebas(s, 32, angka(min(1.0, float(tk[32]) * ruang_pfx / 100.0)))
+            n += 1
+        out.append(s)
+    size = len(teks)
+    lebih = sum(len(x) for x in out) + len(out) - 1 - size
+    while lebih > 0:
+        k = max((i for i, x in enumerate(out) if x.strip().startswith("//")), key=lambda i: len(out[i]), default=None)
+        if k is None or len(out[k].rstrip("\r")) <= 4:
+            gagal("timecyclemodifiers: tidak cukup ruang komentar")
+        cr = "\r" if out[k].endswith("\r") else ""
+        isi = out[k][:-1] if cr else out[k]
+        potong = min(lebih, len(isi) - 4)
+        out[k] = isi[:len(isi) - potong] + cr
+        lebih -= potong
+    hasil = "\n".join(out).encode("latin1")
+    if len(hasil) < size:
+        hasil = isi_ukuran(hasil, size)
+    if len(hasil) != size:
+        gagal("timecyclemodifiers: ukuran tidak bisa dijaga")
+    return hasil, n
+
+
 def isi_ukuran(t, n):
     if len(t) > n:
         gagal("teks baru lebih besar dari slot (%d > %d)" % (len(t), n))
@@ -243,7 +298,10 @@ RPF = {
     "common.rpf": [("popcycle_a", 0x44000, 594605, 15442, b"// For each zone"),
                    ("popcycle_b", 0x48000, 593598, 14722, b"// For each zone"),
                    ("visualsettings", 0x6B800, 17916, 2058, b"# Visual Configuration Table")],
-    "xbox360.rpf": [("timecyc", 0x28800, 92160, 0x253C, None)],  # ukuran terkompresi dari tabel isi rpf
+    "xbox360.rpf": [("timecyc", 0x28800, 92160, 0x253C, None),  # ukuran terkompresi dari tabel isi rpf
+                    ("timecyclemodifiers", 0x2B000, 62818, 0x1689, b"//"),
+                    ("timecyclemodifiers2", 0x2C800, 15053, 0x06DE, b"//"),
+                    ("timecyclemodifiers3", 0x2D000, 40939, 0x0E98, b"//")],
 }
 
 
@@ -543,10 +601,22 @@ def main():
                     help="LumDelay paling rendah nilai ini (0 = tidak diubah); adaptasi cahaya lebih pelan")
     ap.add_argument("--lummax-siang", type=float, default=0.0,
                     help="seperti --lummax, hanya jam 6AM-6PM (0 = tidak diubah)")
-    ap.add_argument("--lumsore-mulai", type=int, default=6, choices=[6, 7],
-                    help="--lumsore berlaku mulai 6PM (6, seperti dulu) atau 7PM (7: sore jam 3-6 tidak ikut gelap)")
+    ap.add_argument("--lumsore-mulai", type=int, default=6, choices=[6, 7, 8, 9],
+                    help="--lumsore berlaku mulai jam ini (6 = 6PM seperti dulu; 7, 8, 9: jam sebelumnya tidak ikut gelap)")
     ap.add_argument("--eksposur-malam", type=int, default=100,
                     help="exposure jam malam (Midnight, 8PM, 9PM, 10PM), persen")
+    ap.add_argument("--ambien-siang", type=int, default=100,
+                    help="cahaya sekitar siang (AmbLightMult, 6AM-7PM), persen: ruangan dalam lebih terang")
+    ap.add_argument("--ambien-ruang", type=int, default=100,
+                    help="cahaya sekitar di dalam ruangan (timecyclemodifiers: AmbientLight0/1 M), persen")
+    ap.add_argument("--ruang-lumdelay", type=float, default=0.0,
+                    help="LumAdaptDelay ruangan paling rendah nilai ini (0 = tidak diubah): ruangan tidak berayun")
+    ap.add_argument("--ruang-midgrey", type=float, default=0.0,
+                    help="MidGrey ruangan paling rendah nilai ini (0 = tidak diubah): ruangan yang terlalu gelap")
+    ap.add_argument("--ruang-bloom", type=int, default=100,
+                    help="bloom di dalam ruangan (IntensityBloom timecyclemodifiers), persen")
+    ap.add_argument("--ruang-postfx", type=int, default=100,
+                    help="kekuatan tampilan ruangan menimpa setelan luar (PostFxStrength), persen")
     ap.add_argument("--tc-asli", default=r"C:\BTNX-RPF-ASLI\SD\xbox360.rpf")
     a = ap.parse_args()
     if a.mode == "pulihkan":
@@ -572,8 +642,8 @@ def main():
         gagal("--kolom-asli: kolom 0-133 (kecuali 23 dan 24, jarak pandang)")
     asli_rows = baca_tc_asli(a.tc_asli) if kolom else None
     tulis_mode = a.mode == "pasang"
-    print("setelan: jarak pandang %d m, orang %d %%, mobil %d %%, LOD %d %%, partikel hujan %d, eksposur %d %%, bloom %d %%, pantulan lingkungan %d %%, lampu jalan %d %%, cahaya malam %d %%, LumMin sore %g, LumMax x%g, LumDelay min %g, LumMax siang x%g, LumMin sore mulai %dPM, exposure malam %d %%"
-          % (a.jarak, a.kepadatan, a.mobil, a.lod, a.hujan, a.eksposur, a.bloom, a.pantulan, a.lampu, a.gelap, a.lumsore, a.lummax, a.lumdelay, a.lummax_siang, a.lumsore_mulai, a.eksposur_malam))
+    print("setelan: jarak pandang %d m, orang %d %%, mobil %d %%, LOD %d %%, partikel hujan %d, eksposur %d %%, bloom %d %%, pantulan lingkungan %d %%, lampu jalan %d %%, cahaya malam %d %%, LumMin sore %g, LumMax x%g, LumDelay min %g, LumMax siang x%g, LumMin sore mulai %dPM, exposure malam %d %%, cahaya sekitar siang %d %%, cahaya sekitar ruangan %d %%, ruangan: LumAdaptDelay min %g, MidGrey min %g"
+          % (a.jarak, a.kepadatan, a.mobil, a.lod, a.hujan, a.eksposur, a.bloom, a.pantulan, a.lampu, a.gelap, a.lumsore, a.lummax, a.lumdelay, a.lummax_siang, a.lumsore_mulai, a.eksposur_malam, a.ambien_siang, a.ambien_ruang, a.ruang_lumdelay, a.ruang_midgrey))
 
     # ---------- rpf
     tc_mod = None
@@ -584,7 +654,13 @@ def main():
         rencana = {}
         with open(path, "rb") as f:
             for nama, off, size, arc, kepala in entri:
+                if (nama.startswith("timecyclemodifiers") and a.ambien_ruang == 100 and not a.ruang_lumdelay
+                        and not a.ruang_midgrey and a.ruang_bloom == 100 and a.ruang_postfx == 100
+                        and not os.path.exists(os.path.join(a.bak, "asli", rpf + "." + nama))):
+                    continue  # tidak diminta dan belum pernah diubah: dibiarkan
                 kini, arc2 = rpf_baca(f, off, size, arc)
+                if kini is None and nama.startswith("timecyclemodifiers"):
+                    gagal("%s: %s bukan versi asli game; jalankan MODIFIER-ASLI.ps1 dulu" % (rpf, nama))
                 if kini is None or (kepala and not kini.startswith(kepala)):
                     gagal("%s: %s tidak terbaca di 0x%X (rpf ini bukan yang diharapkan)" % (rpf, nama, off))
                 f.seek(off)
@@ -595,12 +671,17 @@ def main():
                 if nama.startswith("popcycle"):
                     baru, n = ubah_popcycle(asli, a.kepadatan, a.mobil)
                     ket = "%d baris kepadatan" % n
+                elif nama.startswith("timecyclemodifiers"):
+                    baru, n = ubah_modifier(asli, a.ambien_ruang, a.ruang_lumdelay, a.ruang_midgrey, a.ruang_bloom,
+                                            a.ruang_postfx)
+                    ket = "%d ruangan, cahaya sekitar %d %%, LumAdaptDelay min %g, MidGrey min %g, bloom %d %%, PostFx %d %%" % (
+                        n, a.ambien_ruang, a.ruang_lumdelay, a.ruang_midgrey, a.ruang_bloom, a.ruang_postfx)
                 elif nama == "visualsettings":
                     baru, k = ubah_visual(asli, a.lod, a.hujan, a.pantulan)
                     ket = "kunci: " + ", ".join(k)
                 else:
                     baru, mk = ubah_timecyc(asli, a.jarak, a.eksposur, a.bloom, asli_rows, kolom, a.lampu, a.gelap, a.lumsore, a.lummax, a.lumdelay, a.lummax_siang,
-                                            tuple(range(a.lumsore_mulai, 10)), a.eksposur_malam)
+                                            tuple(range(a.lumsore_mulai, 10)), a.eksposur_malam, a.ambien_siang)
                     tc_mod = baru
                     ket = "jarak maks %.0f m" % mk + (("; kolom asli: %d kolom (%d-%d)" % (len(kolom), kolom[0], kolom[-1])) if kolom else "")
                 if len(baru) != size:
