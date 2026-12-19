@@ -12,8 +12,11 @@
 ### FIXED
 - A DLC chosen in the launcher starts its own story (not the GTA IV save), with no crash and no endless loading.
 
-## Data settings (PERFORMA-31 to 40, no build)
+## Data settings (PERFORMA-31 to 44, no build)
 ### FIXED
+- Interiors (168 rooms with their own lighting): too dark (internet cafe), pumping while walking, heavy bloom
+  (cabaret club), a look that ignored the outside settings; also used by both DLC episodes.
+- 6 PM darkening early (the evening light dampening now starts at 8 PM).
 - Rain not visible: rain particle count restored to the original 16384 (`--hujan 16384`).
 - Dark cutscenes (NoFlicker timecycle exposure/MidGrey columns; NoFlicker button texture restored to the original).
 - Washed-out day/evening; exposure pumping while driving; brightness following the sun's direction; white clear sky.

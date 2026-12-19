@@ -11,9 +11,9 @@ deko3d_shaders*.bin
 *.idx
 switch_icons.bin
 episode_bg.png
-generated/
-dlc/
-game_root/
-update/
-logs/
+/generated/
+/dlc/
+/game_root/
+/update/
+/logs/
 __pycache__/

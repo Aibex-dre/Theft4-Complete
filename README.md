@@ -28,7 +28,7 @@ Gay Tony all load and play (episode launcher, saves, missions, cutscenes).
 |---|---|
 | **Episode launcher** | A **GTA IV / The Lost and Damned / The Ballad of Gay Tony** screen before the game starts. A DLC episode starts its own story; GTA IV resumes your last save. Optional background picture (`episode_bg.png`, 1280x720) next to the NRO. |
 | **Shadow and reflection distance** | L+R+Up menu: Sun shadow / Reflection **Full, 85, 70, 55, 50, 40, 30, 25 %, Off**. |
-| **Stable lighting** | Retuned timecycle: no exposure pumping while driving, daylight brightness independent of the sun's direction, no washed-out clear sky, no glaring street lights at night, correct cutscene brightness (`tools/rpf/PERFORMA-40.py`). |
+| **Stable lighting** | Retuned timecycle: no exposure pumping while driving, daylight brightness independent of the sun's direction, no washed-out clear sky, no glaring street lights at night, correct cutscene brightness (`tools/rpf/PERFORMA-44.py`). |
 | **Audio** | 40 Hz audio engine option, TU8 audio thread priorities (no crackling), +5 dB stereo. |
 | **Gyro aiming** | Motion controls for aiming. |
 | **Switch button icons** | Button prompts without touching the `.rpf` files. Needs a `switch_icons.bin` made from your own files (the generator is not included yet; without the file the feature stays idle). |
@@ -67,13 +67,15 @@ Gay Tony all load and play (episode launcher, saves, missions, cutscenes).
   sun's direction; clear sky no longer washed out; leaving an interior recovers in about 2 s; night street lights do
   not flicker at low camera angles; glaring car, street and traffic lights toned down; 3-6 PM no longer too dark.
 - **White sheen on characters** from the environment reflection reduced.
+- **Interiors** (all 168 rooms with their own lighting, e.g. the internet cafe and the cabaret club): no longer too dark, no exposure pumping while walking, no heavy bloom, and the same look as outside; also used by both DLC episodes.
+- **6 PM** no longer darkens early.
 - **Rain**: rain particles are drawn again (original particle count restored, `--hujan 16384`).
 
 ## Getting started
 
 1. **Build the NRO** from the BigTheftNX-4 source (needs your own `default.xex`): see [docs/INSTALL.md](docs/INSTALL.md).
 2. **Apply the Theft4 Complete patches** to that source (`source/installers/`, in order), then build.
-3. **Tune your own game data** (timecycle, density, draw distance) with `tools/rpf/PERFORMA-40.py`:
+3. **Tune your own game data** (timecycle, density, draw distance) with `tools/rpf/PERFORMA-44.py`:
    [docs/SETTINGS.md](docs/SETTINGS.md).
 4. **Create an NSP forwarder with sphaira**, with **39-bit** and **4 cores enabled**:
    [docs/FORWARDER.md](docs/FORWARDER.md).
