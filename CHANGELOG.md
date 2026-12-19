@@ -14,6 +14,7 @@
 
 ## Data settings (PERFORMA-31 to 40, no build)
 ### FIXED
+- Rain not visible: rain particle count restored to the original 16384 (`--hujan 16384`).
 - Dark cutscenes (NoFlicker timecycle exposure/MidGrey columns; NoFlicker button texture restored to the original).
 - Washed-out day/evening; exposure pumping while driving; brightness following the sun's direction; white clear sky.
 - Glaring and flickering night lights at low camera angles; 3-6 PM too dark.

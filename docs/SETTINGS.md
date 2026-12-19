@@ -33,7 +33,7 @@ timecycle from `--tc-asli` (default `C:\BTNX-RPF-ASLI\SD\xbox360.rpf`): your unt
 
 | Key | Value | Notes |
 |---|---|---|
-| `frame_cap` | `"20"` | a stable 30 fps is not reached at stock clocks yet |
+| `frame_cap` | `"25"` | 25 fps at stock clocks; a stable 30 fps is not reached yet |
 | `banjo_renut_dynamic_resolution_handheld` | `false` | does not help (the GPU load is in draw calls, not pixels) |
 | `gta4_shadow_lod_percent` | `30` (or `0` = Off) | L+R+Up menu |
 | `gta4_reflection_lod_percent` | `50` | L+R+Up menu |
@@ -43,10 +43,9 @@ timecycle from `--tc-asli` (default `C:\BTNX-RPF-ASLI\SD\xbox360.rpf`): your unt
 | `s4ep2_prepare_shaders_list` | `"gta4_shader_list.txt"` | shaders prepared before playing |
 
 `tools/toml/SET-KEY.ps1` writes one key with a backup:
-`powershell -ExecutionPolicy Bypass -File SET-KEY.ps1 -Key frame_cap -Value '\"20\"'`.
+`powershell -ExecutionPolicy Bypass -File SET-KEY.ps1 -Key frame_cap -Value '\"25\"'`.
 
 ## Known issues
 
-- Rain particles are not drawn (pedestrians use umbrellas, but no rain falls): a renderer issue, under investigation.
 - A sheen on Niko's leather jacket in daylight.
 - A stable 30 fps at stock clocks is not reached yet.

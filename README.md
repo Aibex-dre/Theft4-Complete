@@ -18,9 +18,9 @@ Gay Tony all load and play (episode launcher, saves, missions, cutscenes).
 | | |
 |---|---|
 | Clocks | stock (no overclock); handheld and docked |
-| Frame rate | capped at **20 fps** for an even pace; busy city scenes can dip below it |
+| Frame rate | **25 fps** without overclock (frame cap 25); busy city scenes can dip below it |
 | Version | `0.7.0-B6` (B7 in progress) |
-| Not there yet | a stable 30 fps at stock clocks; rain particles (see [Known issues](docs/SETTINGS.md#known-issues)) |
+| Not there yet | a stable 30 fps at stock clocks (see [Known issues](docs/SETTINGS.md#known-issues)) |
 
 ## Features
 
@@ -49,7 +49,7 @@ Gay Tony all load and play (episode launcher, saves, missions, cutscenes).
 - **Switch button icons** without editing the `.rpf` files (optional).
 - **Shaders prepared before playing**: 6773 shader variants compiled once at the first start, then read from the
   cache - no shader stutter during gameplay.
-- **Performance profile for stock clocks**: 20 fps cap, sun shadows off or short, reflections at 50 %, draw distance
+- **Performance profile for stock clocks**: 25 fps cap, sun shadows off or short, reflections at 50 %, draw distance
   300 m, LOD 75 %, cars 70 %, pedestrians 50 %; larger SD read windows for streaming.
 - **Bench tab** (L+R+Up): records frame times, GPU, render thread and per-core load for performance reports.
 - NRO **name and icon** set at build time; NSP forwarder guide (sphaira, 39-bit, 4 cores).
@@ -67,6 +67,7 @@ Gay Tony all load and play (episode launcher, saves, missions, cutscenes).
   sun's direction; clear sky no longer washed out; leaving an interior recovers in about 2 s; night street lights do
   not flicker at low camera angles; glaring car, street and traffic lights toned down; 3-6 PM no longer too dark.
 - **White sheen on characters** from the environment reflection reduced.
+- **Rain**: rain particles are drawn again (original particle count restored, `--hujan 16384`).
 
 ## Getting started
 
